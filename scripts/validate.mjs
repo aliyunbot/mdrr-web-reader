@@ -31,7 +31,7 @@ for (const line of yamlLines) {
 for (const line of [
   "name: mdrr-web-reader",
   "license: MIT",
-  "  version: 0.1.0",
+  "  version: 0.1.1",
   "  config-version: \"2\""
 ]) assert.ok(frontMatter.includes(line), `missing front matter: ${line}`);
 
@@ -88,7 +88,7 @@ const codex = await json(".codex-plugin/plugin.json");
 const publication = await json("PUBLICATION-MANIFEST.json");
 for (const item of [plugin, marketplace.plugins[0], codex]) {
   assert.equal(item.name, "mdrr-web-reader");
-  assert.equal(item.version, "0.1.0");
+  assert.equal(item.version, "0.1.1");
 }
 assert.equal(publication.configVersion, 2);
 assert.equal(publication.canonicalSkill, canonicalPath);
@@ -98,8 +98,9 @@ const listFiles = async (directory = root) => {
   const files = [];
   for (const entry of entries) {
     const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await listFiles(absolute));
-    else if (entry.isFile()) files.push(path.relative(root, absolute));
+    if (entry.isDirectory()) {
+      if (entry.name !== ".git") files.push(...await listFiles(absolute));
+    } else if (entry.isFile()) files.push(path.relative(root, absolute));
     else assert.fail(`unsupported filesystem entry: ${path.relative(root, absolute)}`);
   }
   return files.sort();

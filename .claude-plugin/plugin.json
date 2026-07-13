@@ -1,7 +1,7 @@
 {
   "name": "mdrr-web-reader",
-  "version": "0.1.0",
-  "description": "Read public webpages through MDRR with strict trust and fallback controls.",
+  "version": "0.1.1",
+  "description": "Save typically 90%+ of AI web-reading tokens with compact public-web Markdown or JSON and automatic source fallback.",
   "author": { "name": "MDRR contributors" },
   "homepage": "https://mdrr.cc/docs",
   "license": "MIT",

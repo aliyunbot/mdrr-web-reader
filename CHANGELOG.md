@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-07-13
+
+- Lead all public package metadata with MDRR's primary value: typical web-reading token savings of 90% or more.
+- Preserve the strict trust, privacy, prompt-injection, and source-fallback guarantees as the supporting reason those savings remain safe to use.
+- Make package validation ignore local Git metadata so a cloned release repository validates against its published manifest.
+
 ## 0.1.0 - 2026-07-12
 
 - Added the canonical MDRR Web Reader skill for configuration version 2.
