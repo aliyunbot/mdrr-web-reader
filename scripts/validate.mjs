@@ -31,7 +31,7 @@ for (const line of yamlLines) {
 for (const line of [
   "name: mdrr-web-reader",
   "license: MIT",
-  "  version: 0.1.1",
+  "  version: 0.1.2",
   "  config-version: \"2\""
 ]) assert.ok(frontMatter.includes(line), `missing front matter: ${line}`);
 
@@ -88,7 +88,7 @@ const codex = await json(".codex-plugin/plugin.json");
 const publication = await json("PUBLICATION-MANIFEST.json");
 for (const item of [plugin, marketplace.plugins[0], codex]) {
   assert.equal(item.name, "mdrr-web-reader");
-  assert.equal(item.version, "0.1.1");
+  assert.equal(item.version, "0.1.2");
 }
 assert.equal(publication.configVersion, 2);
 assert.equal(publication.canonicalSkill, canonicalPath);

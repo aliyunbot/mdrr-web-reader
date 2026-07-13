@@ -18,34 +18,53 @@ clawhub install mdrr-web-reader
 
 For a repository checkout, place `skills/mdrr-web-reader` in the OpenClaw workspace `skills/` directory, then verify the discovered skill before enabling it.
 
-### skills CLI
+### Skills CLI
+
+Install the latest tagged release for OpenClaw at user scope:
 
 ```sh
-npx skills add <owner>/<repo> --skill mdrr-web-reader
+npx skills add aliyunbot/mdrr-web-reader \
+  --skill mdrr-web-reader \
+  --agent openclaw \
+  --global \
+  --yes
 ```
+
+Use `--copy` when the host must not use symlinks. Omit `--global` to install into the current project instead.
 
 ### GitHub CLI
 
+`gh skill install` discovers the canonical `skills/mdrr-web-reader/SKILL.md` directory and installs it into the selected host's skill location:
+
 ```sh
-gh repo clone <owner>/<repo>
+gh skill install aliyunbot/mdrr-web-reader mdrr-web-reader@v0.1.2 \
+  --agent openclaw \
+  --scope user
 ```
 
-Then install the canonical `skills/mdrr-web-reader` directory using the host's documented local-skill flow. The `.github/skills/mdrr-web-reader` copy is provided only for hosts that discover that compatibility path.
+Omit `@v0.1.2` to follow the latest release. Use `--agent codex`, `--agent claude-code`, or another supported host name to target that host.
 
 ### Claude Code Plugin Marketplace
 
-After publishing the repository as a Claude Code marketplace:
+This repository is a Claude Code marketplace now. In Claude Code, add it and install the plugin:
 
 ```text
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add aliyunbot/mdrr-web-reader
 /plugin install mdrr-web-reader@mdrr-skills
 ```
 
-The `.claude-plugin` metadata is a packaging draft. Confirm it against the current Claude Code plugin schema before marketplace submission.
+Then run `/reload-plugins` if Claude Code does not load it immediately. The installed skill is available as `/mdrr-web-reader:mdrr-web-reader` and can also be selected implicitly from its description.
 
-### Codex Plugin
+### Codex Plugin Marketplace
 
-`.codex-plugin/plugin.json` is a draft interoperability manifest. Codex plugin distribution conventions may change; validate the manifest with the target marketplace before publishing.
+This repository includes the official Codex marketplace catalog at `.agents/plugins/marketplace.json` and a plugin manifest at `.codex-plugin/plugin.json`.
+
+```sh
+codex plugin marketplace add aliyunbot/mdrr-web-reader --ref main
+codex plugin marketplace list
+```
+
+Open the ChatGPT desktop app's Plugins directory, select **MDRR Plugins**, install **mdrr-web-reader**, and restart the app if it does not appear immediately. The marketplace uses the plugin's versioned manifest for updates; `v0.1.2` is the current release.
 
 ## Validate
 

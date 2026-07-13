@@ -7,7 +7,7 @@
       "name": "mdrr-web-reader",
       "source": "./",
       "description": "Save typically 90%+ of AI web-reading tokens with compact public-web Markdown or JSON and automatic source fallback.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "productivity"
     }
   ]

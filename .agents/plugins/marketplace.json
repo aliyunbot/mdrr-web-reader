@@ -1,0 +1,24 @@
+{
+  "name": "mdrr-plugins",
+  "interface": {
+    "displayName": "MDRR Plugins"
+  },
+  "plugins": [
+    {
+      "name": "mdrr-web-reader",
+      "version": "0.1.2",
+      "description": "Save typically 90%+ of AI web-reading tokens with compact public-web Markdown or JSON and automatic source fallback.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/aliyunbot/mdrr-web-reader.git",
+        "path": "./",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NONE"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

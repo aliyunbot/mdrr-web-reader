@@ -2,7 +2,7 @@
 
 ## Supported Version
 
-Security fixes target the latest package release. Version `0.1.1` implements MDRR configuration version `2`.
+Security fixes target the latest package release. Version `0.1.2` implements MDRR configuration version `2`.
 
 ## Trust Boundaries
 

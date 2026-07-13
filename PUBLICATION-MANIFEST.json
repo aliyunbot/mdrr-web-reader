@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "mdrr-web-reader",
-  "packageVersion": "0.1.1",
+  "packageVersion": "0.1.2",
   "configVersion": 2,
   "license": "MIT",
   "canonicalSkill": "skills/mdrr-web-reader/SKILL.md",

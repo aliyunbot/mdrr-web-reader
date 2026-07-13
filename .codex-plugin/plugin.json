@@ -1,10 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "mdrr-web-reader",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Save typically 90%+ of AI web-reading tokens with compact public-web Markdown or JSON and automatic source fallback.",
   "license": "MIT",
   "homepage": "https://mdrr.cc/docs",
-  "skills": ["skills/mdrr-web-reader/SKILL.md"],
-  "status": "draft"
+  "skills": "./skills/"
 }
