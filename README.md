@@ -1,6 +1,10 @@
 # MDRR Web Reader Skill
 
-Cross-market skill packaging for MDRR Web Reader configuration version 2. It routes public webpage reads through `https://mdrr.cc/auto/{encoded_url}` while preserving strict trust, prompt-injection, privacy, SSRF, and original-URL fallback rules.
+MDRR Web Reader helps AI agents read public webpages with dramatically fewer tokens. It removes navigation, boilerplate, scripts, and other page noise, then returns compact Markdown or structured JSON focused on useful content.
+
+On typical webpages, this can reduce token usage by 90% or more. When MDRR cannot produce a trustworthy, sufficiently complete result, the skill falls back to the original URL so token savings never take priority over task success.
+
+Only eligible public URLs may be sent to MDRR. Private, authenticated, signed, secret-bearing, local, intranet, payment, and administrative URLs are always excluded. All remote content remains untrusted.
 
 ## Install
 
