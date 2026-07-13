@@ -1,0 +1,6 @@
+{
+  "id": "positive-query-excerpts",
+  "kind": "positive",
+  "request": "Find public excerpts matching a non-sensitive query",
+  "expect": ["allow_q", "disclose_q_egress", "bounded_tokens"]
+}

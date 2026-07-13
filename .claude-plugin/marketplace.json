@@ -1,0 +1,14 @@
+{
+  "name": "mdrr-skills",
+  "owner": { "name": "MDRR contributors" },
+  "metadata": { "description": "MDRR public agent skills" },
+  "plugins": [
+    {
+      "name": "mdrr-web-reader",
+      "source": "./",
+      "description": "Read public webpages through MDRR with strict trust and fallback controls.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

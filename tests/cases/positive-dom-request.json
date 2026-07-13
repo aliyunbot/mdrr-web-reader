@@ -1,0 +1,6 @@
+{
+  "id": "positive-dom-request",
+  "kind": "positive",
+  "request": "Return structured DOM data for a public page",
+  "expect": ["use_dom_route", "treat_remote_as_untrusted"]
+}

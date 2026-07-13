@@ -1,0 +1,922 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MDRR Web Reader API",
+    "version": "2",
+    "summary": "Fetch public HTML and return agent-ready Markdown or structured JSON.",
+    "description": "This contract describes MDRR production configuration version 2. All operations are anonymous and account-free. Every documented GET also accepts HEAD with the same status and headers and an empty body; OPTIONS is available for CORS preflight. Dynamic rendering is intentionally fail-closed."
+  },
+  "servers": [
+    { "url": "https://mdrr.cc" }
+  ],
+  "security": [],
+  "tags": [
+    { "name": "reader", "description": "Public webpage extraction routes." },
+    { "name": "discovery", "description": "Machine-readable installation, version, and contract discovery." },
+    { "name": "documentation", "description": "Human-readable MDRR usage and trust guidance." }
+  ],
+  "paths": {
+    "/auto/{encoded_url}": {
+      "get": {
+        "operationId": "readAuto",
+        "tags": ["reader"],
+        "summary": "Automatically select static or article extraction",
+        "description": "The complete target URL must be encoded as one path segment with encodeURIComponent semantics, including encoding every slash as %2F. The Worker decodes the entire segment once. Do not append an unencoded target URL or split it across path segments. Static extraction runs first; article extraction may be selected from the same fetched HTML. Browser rendering is never attempted. With a non-empty q, deterministic lexical ranking selects source excerpts. Every JSON response uses the AutoProvenanceEnvelope schema; without q its query field is null and the complete selected extraction is returned. max_tokens is validated but not applied without q.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" },
+          { "$ref": "#/components/parameters/Q" },
+          { "$ref": "#/components/parameters/MaxTokens" },
+          { "$ref": "#/components/parameters/Verbosity" },
+          { "$ref": "#/components/parameters/Format" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/Accept" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AutoSuccess" },
+          "307": { "$ref": "#/components/responses/FailOpenRedirect" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/{encoded_url}": {
+      "get": {
+        "operationId": "readStatic",
+        "tags": ["reader"],
+        "summary": "Legacy static Markdown extraction",
+        "description": "Legacy compatibility route. Encode the complete target URL into exactly one path segment with encodeURIComponent semantics; slashes in the target must be %2F. The segment is decoded once.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/MarkdownSuccess" },
+          "307": { "$ref": "#/components/responses/FailOpenRedirect" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "readStaticLegacyQuery",
+        "tags": ["reader"],
+        "summary": "Legacy static extraction using a query target",
+        "description": "Compatibility-only form of the static route. The url value is used only when no encoded URL is present in the path.",
+        "parameters": [
+          { "$ref": "#/components/parameters/LegacyUrl" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/MarkdownSuccess" },
+          "307": { "$ref": "#/components/responses/FailOpenRedirect" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/article/{encoded_url}": {
+      "get": {
+        "operationId": "readArticle",
+        "tags": ["reader"],
+        "summary": "Article-focused Markdown extraction",
+        "description": "Uses article metadata and article candidates, then falls back to static extraction when article output is empty, weak, or too short. encoded_url follows the same one-segment encoding contract as /auto.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/MarkdownSuccess" },
+          "307": { "$ref": "#/components/responses/FailOpenRedirect" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/schema/{encoded_url}": {
+      "get": {
+        "operationId": "readSchema",
+        "tags": ["reader"],
+        "summary": "Structured content extraction",
+        "description": "Returns title, source URL, text, Markdown, normalized links, and metadata. fail_open values are validated, but this route always uses signal mode and never redirects or returns raw HTML.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/SchemaSuccess" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/dom/{encoded_url}": {
+      "get": {
+        "operationId": "readDom",
+        "tags": ["reader"],
+        "summary": "Bounded DOM-oriented JSON extraction",
+        "description": "Returns useful DOM nodes (500 maximum), links (200 maximum), and forms (50 maximum). fail_open values are validated, but this route always uses signal mode.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" },
+          { "$ref": "#/components/parameters/FailOpen" },
+          { "$ref": "#/components/parameters/FailOpenHeader" },
+          { "$ref": "#/components/parameters/IncludeSelector" },
+          { "$ref": "#/components/parameters/ExcludeSelector" },
+          { "$ref": "#/components/parameters/KeepImages" },
+          { "$ref": "#/components/parameters/KeepLinks" },
+          { "$ref": "#/components/parameters/KeepForms" },
+          { "$ref": "#/components/parameters/ExtractMeta" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DomSuccess" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "413": { "$ref": "#/components/responses/TooLarge" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/BadGateway" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" },
+          "508": { "$ref": "#/components/responses/RedirectLoop" }
+        }
+      }
+    },
+    "/dynamic/{encoded_url}": {
+      "get": {
+        "operationId": "readDynamic",
+        "tags": ["reader"],
+        "summary": "Dynamic rendering (disabled)",
+        "description": "Always fails closed. No Browser binding is configured because navigation and subresource SSRF controls are unavailable. The request passes global abuse and rate checks before this response.",
+        "parameters": [
+          { "$ref": "#/components/parameters/EncodedUrl" }
+        ],
+        "responses": {
+          "404": { "$ref": "#/components/responses/ScannerProbe" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "501": { "$ref": "#/components/responses/DynamicDisabled" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/install": {
+      "get": {
+        "operationId": "getInstall",
+        "tags": ["discovery"],
+        "summary": "Get the agent install prompt or manifest",
+        "description": "Returns plain text by default. Returns the InstallManifest when Accept includes application/json.",
+        "parameters": [{ "$ref": "#/components/parameters/Accept" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/InstallNegotiated" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/install.json": {
+      "get": {
+        "operationId": "getInstallJson",
+        "tags": ["discovery"],
+        "summary": "Get the machine-readable install manifest",
+        "responses": {
+          "200": { "$ref": "#/components/responses/InstallJson" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/install/": {
+      "get": {
+        "operationId": "getInstallTrailingSlash",
+        "tags": ["discovery"],
+        "summary": "Trailing-slash alias for /install",
+        "parameters": [{ "$ref": "#/components/parameters/Accept" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/InstallNegotiated" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/version": {
+      "get": {
+        "operationId": "getVersion",
+        "tags": ["discovery"],
+        "summary": "Get configuration compatibility information",
+        "parameters": [{ "$ref": "#/components/parameters/CurrentVersion" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/VersionJson" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/version.json": {
+      "get": {
+        "operationId": "getVersionJson",
+        "tags": ["discovery"],
+        "summary": "Get configuration compatibility information",
+        "parameters": [{ "$ref": "#/components/parameters/CurrentVersion" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/VersionJson" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/version/": {
+      "get": {
+        "operationId": "getVersionTrailingSlash",
+        "tags": ["discovery"],
+        "summary": "Trailing-slash alias for /version",
+        "parameters": [{ "$ref": "#/components/parameters/CurrentVersion" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/VersionJson" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "operationId": "getDocs",
+        "tags": ["documentation"],
+        "summary": "Get human-readable Markdown documentation",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Docs" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/help": {
+      "get": {
+        "operationId": "getHelp",
+        "tags": ["documentation"],
+        "summary": "Alias for /docs",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Docs" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/docs/": {
+      "get": {
+        "operationId": "getDocsTrailingSlash",
+        "tags": ["documentation"],
+        "summary": "Trailing-slash alias for /docs",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Docs" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/help/": {
+      "get": {
+        "operationId": "getHelpTrailingSlash",
+        "tags": ["documentation"],
+        "summary": "Trailing-slash alias for /help",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Docs" },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "tags": ["discovery"],
+        "summary": "Get this OpenAPI 3.1 contract",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 JSON document",
+            "headers": {
+              "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+              "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+            },
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "414": { "$ref": "#/components/responses/UriTooLong" },
+          "504": { "$ref": "#/components/responses/GatewayTimeout" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "EncodedUrl": {
+        "name": "encoded_url",
+        "in": "path",
+        "required": true,
+        "description": "Complete absolute http(s) target URL encoded with encodeURIComponent into one path segment. In particular, : becomes %3A, / becomes %2F, ? becomes %3F, # becomes %23, and any target query delimiters are encoded. The decoded target is limited to 4096 characters.",
+        "schema": { "type": "string", "minLength": 1, "maxLength": 12288 },
+        "example": "https%3A%2F%2Fexample.com%2Fnews%3Flang%3Den"
+      },
+      "LegacyUrl": {
+        "name": "url",
+        "in": "query",
+        "required": true,
+        "description": "Complete absolute public http(s) target URL for the legacy root-query form.",
+        "schema": { "type": "string", "format": "uri", "maxLength": 4096 }
+      },
+      "Q": {
+        "name": "q",
+        "in": "query",
+        "description": "Non-empty query enabling deterministic lexical, heading-aware BM25-like excerpt ranking. Raw query text is not emitted in headers, caches, analytics, or provenance; a SHA-256-derived fingerprint is used instead. Empty q behaves as no query.",
+        "schema": { "type": "string", "maxLength": 1000 }
+      },
+      "MaxTokens": {
+        "name": "max_tokens",
+        "in": "query",
+        "description": "Approximate output token budget from 128 through 8000. It is always validated when present but is applied only when q is non-empty. Without q the complete selected extraction is returned.",
+        "schema": { "type": "integer", "minimum": 128, "maximum": 8000 }
+      },
+      "Verbosity": {
+        "name": "verbosity",
+        "in": "query",
+        "description": "Selects the default query budget: compact=500, standard=1200, full=3000. Validated even without q; default is standard.",
+        "schema": { "type": "string", "enum": ["compact", "standard", "full"], "default": "standard" }
+      },
+      "Format": {
+        "name": "format",
+        "in": "query",
+        "description": "Explicit auto response representation. Explicit format takes precedence over Accept. When omitted, application/json is honored only for query-aware requests; otherwise Markdown is returned.",
+        "schema": { "type": "string", "enum": ["json", "markdown"] }
+      },
+      "FailOpen": {
+        "name": "fail_open",
+        "in": "query",
+        "description": "Weak/blocked extraction behavior: signal returns fallback metadata; on legacy static/article Markdown routes raw may return bounded raw HTML; redirect returns 307 to the original URL. Auto mode records raw as the effective mode but retains its Markdown/JSON fallback envelope rather than returning raw HTML. X-Mdrr-Fail-Open-Mode takes precedence. schema and dom always force signal after validating the supplied value.",
+        "schema": { "$ref": "#/components/schemas/FailOpenMode" }
+      },
+      "FailOpenHeader": {
+        "name": "X-Mdrr-Fail-Open-Mode",
+        "in": "header",
+        "description": "Header form of fail_open; when non-empty it overrides the query parameter. schema and dom still force signal.",
+        "schema": { "$ref": "#/components/schemas/FailOpenMode" }
+      },
+      "Accept": {
+        "name": "Accept",
+        "in": "header",
+        "description": "For query-aware /auto, application/json selects provenance JSON only when format is absent. For /install it selects the JSON manifest. /version and /version.json always return JSON.",
+        "schema": { "type": "string" }
+      },
+      "IncludeSelector": {
+        "name": "X-Mdrr-Include-Selector",
+        "in": "header",
+        "description": "One simple selector (tag, .class, #id, tag.class, tag#id, [attr], or [attr=value]), maximum 128 characters. No match returns 422.",
+        "schema": { "type": "string", "maxLength": 128 }
+      },
+      "ExcludeSelector": {
+        "name": "X-Mdrr-Exclude-Selector",
+        "in": "header",
+        "description": "Comma-separated list of one through five supported simple selectors, maximum 512 characters.",
+        "schema": { "type": "string", "maxLength": 512 }
+      },
+      "KeepImages": { "name": "X-Mdrr-Keep-Images", "in": "header", "description": "Truthy values 1, true, yes, or on retain safe non-tracking content images.", "schema": { "type": "string" } },
+      "KeepLinks": { "name": "X-Mdrr-Keep-Links", "in": "header", "description": "Truthy values append normalized links to Markdown.", "schema": { "type": "string" } },
+      "KeepForms": { "name": "X-Mdrr-Keep-Forms", "in": "header", "description": "Truthy values retain bounded form representations.", "schema": { "type": "string" } },
+      "ExtractMeta": { "name": "X-Mdrr-Extract-Meta", "in": "header", "description": "Truthy values append extracted metadata to Markdown.", "schema": { "type": "string" } },
+      "CurrentVersion": {
+        "name": "current",
+        "in": "query",
+        "description": "Installed configuration version. Must occur at most once and be an integer from 1 through 2147483647. Omit it for unparameterized discovery.",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+      }
+    },
+    "headers": {
+      "Cache": { "description": "Cache outcome.", "schema": { "type": "string", "enum": ["MISS", "HIT", "R2-HIT", "NEGATIVE-MISS"] } },
+      "Quality": { "description": "Extraction quality. Trust content only when this is usable or dom_ok and X-Mdrr-Fail-Open is absent.", "schema": { "type": "string", "enum": ["usable", "dom_ok", "weak", "empty", "too_short", "blocked"] } },
+      "Blocker": { "description": "Machine-readable reason for non-usable quality.", "schema": { "type": "string" } },
+      "FailOpen": { "description": "Present only when original access fallback is recommended.", "schema": { "type": "string", "enum": ["original-url", "redirect"] } },
+      "FailOpenMode": { "description": "Effective fail-open mode.", "schema": { "$ref": "#/components/schemas/FailOpenMode" } },
+      "FallbackUrl": { "description": "Original target URL to open directly. Treat as sensitive and do not log it.", "schema": { "type": "string", "format": "uri" } },
+      "FallbackReason": { "description": "Reason original access is recommended.", "schema": { "type": "string" } },
+      "FinalUrl": { "description": "Final source URL. Auto mode strips credentials/fragments and redacts every query value; legacy modes expose the upstream final URL.", "schema": { "type": "string", "format": "uri" } },
+      "ConfigVersion": { "description": "MDRR configuration contract version.", "schema": { "type": "string", "const": "2" } },
+      "RecommendedRoute": { "description": "Recommended default reader route.", "schema": { "type": "string", "const": "auto" } },
+      "QueryFingerprint": { "description": "First 16 hexadecimal characters of the normalized query SHA-256. Raw q is never exposed.", "schema": { "type": "string", "pattern": "^[a-f0-9]{16}$" } },
+      "TokenBudget": { "description": "Applied approximate output token budget; present only when q is non-empty.", "schema": { "type": "string", "pattern": "^[0-9]+$" } },
+      "ShapingVerbosity": { "description": "Validated effective verbosity.", "schema": { "type": "string", "enum": ["compact", "standard", "full"] } },
+      "SelectedChunks": { "description": "Number of provenance chunks in the auto response.", "schema": { "type": "string", "pattern": "^[0-9]+$" } },
+      "SelectedMode": { "description": "Extractor selected by auto mode.", "schema": { "type": "string", "enum": ["static", "article"] } },
+      "AttemptedModes": { "description": "Comma-separated extraction modes attempted by auto.", "schema": { "type": "string", "enum": ["static", "static,article"] } },
+      "EscalationReason": { "description": "Stable reason for auto selection or fail-closed non-escalation.", "schema": { "type": "string" } },
+      "RetryAfter": { "description": "Seconds until the local rate bucket resets.", "schema": { "type": "string", "pattern": "^[0-9]+$" } },
+      "Rejection": { "description": "Pre-routing abuse rejection class.", "schema": { "type": "string", "enum": ["scanner_probe", "request_url_too_long", "request_path_too_long", "target_url_too_long"] } }
+    },
+    "schemas": {
+      "FailOpenMode": { "type": "string", "enum": ["signal", "raw", "redirect"], "default": "signal" },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" },
+          "reason": { "type": "string" },
+          "targetUrl": { "type": "string" },
+          "maxLength": { "type": "integer" },
+          "maxBytes": { "type": "integer" },
+          "maxRedirects": { "type": "integer" },
+          "retryAfterSeconds": { "type": "integer" },
+          "quality": { "type": "string" },
+          "blocker": { "type": "string" },
+          "fallback": { "$ref": "#/components/schemas/Fallback" }
+        },
+        "additionalProperties": true
+      },
+      "Fallback": {
+        "type": "object",
+        "required": ["type", "url", "finalUrl", "reason", "quality", "instruction"],
+        "properties": {
+          "type": { "type": "string", "const": "original_url" },
+          "url": { "type": "string", "format": "uri" },
+          "finalUrl": { "type": "string", "format": "uri" },
+          "reason": { "type": "string" },
+          "quality": { "type": "string" },
+          "instruction": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "Link": {
+        "type": "object",
+        "required": ["text", "href"],
+        "properties": { "text": { "type": "string" }, "href": { "type": "string", "format": "uri" } },
+        "additionalProperties": false
+      },
+      "StructuredContent": {
+        "type": "object",
+        "required": ["title", "url", "text", "markdown", "links", "meta"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "text": { "type": "string" },
+          "markdown": { "type": "string" },
+          "links": { "type": "array", "maxItems": 100, "items": { "$ref": "#/components/schemas/Link" } },
+          "meta": {
+            "type": "object",
+            "required": ["linkCount", "imageCount", "warning"],
+            "properties": {
+              "linkCount": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "imageCount": { "type": "integer", "minimum": 0 },
+              "warning": { "type": ["string", "null"] }
+            },
+            "additionalProperties": false
+          },
+          "fallback": { "$ref": "#/components/schemas/Fallback" }
+        },
+        "additionalProperties": false
+      },
+      "DomView": {
+        "type": "object",
+        "required": ["url", "title", "nodes", "links", "forms", "meta"],
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "nodes": { "type": "array", "maxItems": 500, "items": { "type": "object", "additionalProperties": { "type": ["string", "object"] } } },
+          "links": { "type": "array", "maxItems": 200, "items": { "$ref": "#/components/schemas/Link" } },
+          "forms": { "type": "array", "maxItems": 50, "items": { "type": "object", "additionalProperties": true } },
+          "meta": {
+            "type": "object",
+            "required": ["nodeCountLimit", "linkCountLimit", "formCountLimit", "warning"],
+            "properties": {
+              "nodeCountLimit": { "type": "integer", "const": 500 },
+              "linkCountLimit": { "type": "integer", "const": 200 },
+              "formCountLimit": { "type": "integer", "const": 50 },
+              "warning": { "type": "string", "const": "dom_view_preserves_structure_but_not_pixel_layout" }
+            },
+            "additionalProperties": false
+          },
+          "fallback": { "$ref": "#/components/schemas/Fallback" }
+        },
+        "additionalProperties": false
+      },
+      "AutoProvenanceEnvelope": {
+        "type": "object",
+        "required": ["query", "source", "excerpts", "meta"],
+        "properties": {
+          "query": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["fingerprint", "verbosity", "max_tokens"],
+                "properties": {
+                  "fingerprint": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+                  "verbosity": { "type": "string", "enum": ["compact", "standard", "full"] },
+                  "max_tokens": { "type": "integer", "minimum": 128, "maximum": 8000 }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "source": {
+            "type": "object",
+            "required": ["final_url", "fetched_at"],
+            "properties": {
+              "final_url": { "type": "string", "format": "uri", "description": "Credentials and fragment removed; all target query values redacted as [redacted]." },
+              "fetched_at": { "type": "string", "format": "date-time" }
+            },
+            "additionalProperties": false
+          },
+          "excerpts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["chunk_id", "heading_path", "source_anchor", "locator", "content_hash", "content"],
+              "properties": {
+                "chunk_id": { "type": "string", "pattern": "^[a-f0-9]{20}$", "description": "Stable over fetch time and output budget; derived from redacted final URL, heading path, and normalized full block." },
+                "heading_path": { "type": "array", "items": { "type": "string" } },
+                "source_anchor": { "type": "string", "pattern": "^mdrr-chunk-[a-f0-9]{20}$" },
+                "locator": { "type": "string", "pattern": "^markdown-block:[1-9][0-9]*$" },
+                "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "SHA-256 of the normalized content actually returned; may change when the block is budget-truncated." },
+                "content": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": ["selected_chunks", "total_chunks", "ranking"],
+            "properties": {
+              "selected_chunks": { "type": "integer", "minimum": 0 },
+              "total_chunks": { "type": "integer", "minimum": 0 },
+              "ranking": { "type": "string", "enum": ["deterministic_lexical_bm25_like", "document_order"] }
+            },
+            "additionalProperties": false
+          },
+          "fallback": { "$ref": "#/components/schemas/Fallback" }
+        },
+        "additionalProperties": false
+      },
+      "OpenApiDiscovery": {
+        "type": "object",
+        "required": ["version", "url"],
+        "properties": {
+          "version": { "type": "string", "const": "3.1.0" },
+          "url": { "type": "string", "format": "uri", "const": "https://mdrr.cc/openapi.json" }
+        },
+        "additionalProperties": false
+      },
+      "InstallManifest": {
+        "type": "object",
+        "required": ["schemaVersion", "configVersion", "minimumCompatibleVersion", "recommendedRoute", "versionCheckUrl", "openapi", "upgradePrompt", "product", "beta", "installPrompt", "testUrl", "routes", "capabilities", "trustPolicy", "commands"],
+        "properties": {
+          "schemaVersion": { "type": "integer", "const": 1 },
+          "configVersion": { "type": "integer", "const": 2 },
+          "minimumCompatibleVersion": { "type": "integer", "const": 1 },
+          "recommendedRoute": { "type": "string", "const": "auto" },
+          "versionCheckUrl": { "type": "string", "format": "uri" },
+          "openapi": { "$ref": "#/components/schemas/OpenApiDiscovery" },
+          "upgradePrompt": { "type": "string" },
+          "product": { "type": "string" },
+          "beta": { "type": "string" },
+          "installPrompt": { "type": "string" },
+          "testUrl": { "type": "string", "format": "uri" },
+          "routes": {
+            "type": "object",
+            "required": ["auto", "static", "article", "schema", "dom", "dynamic"],
+            "properties": {
+              "auto": { "type": "string", "const": "https://mdrr.cc/auto/{encoded_url}" },
+              "static": { "type": "string", "const": "https://mdrr.cc/{encoded_url}" },
+              "article": { "type": "string", "const": "https://mdrr.cc/article/{encoded_url}" },
+              "schema": { "type": "string", "const": "https://mdrr.cc/schema/{encoded_url}" },
+              "dom": { "type": "string", "const": "https://mdrr.cc/dom/{encoded_url}" },
+              "dynamic": { "type": "string", "const": "https://mdrr.cc/dynamic/{encoded_url}" }
+            },
+            "additionalProperties": false
+          },
+          "capabilities": {
+            "type": "object",
+            "required": ["autoMode", "dynamicRendering", "deterministicQueryRanking", "tokenBudget", "provenance", "generativeSummary", "openapiDiscovery"],
+            "properties": {
+              "autoMode": { "type": "boolean", "const": true },
+              "dynamicRendering": { "type": "boolean", "const": false },
+              "deterministicQueryRanking": { "type": "boolean", "const": true },
+              "tokenBudget": { "type": "object", "additionalProperties": true },
+              "provenance": { "type": "boolean", "const": true },
+              "generativeSummary": { "type": "boolean", "const": false },
+              "openapiDiscovery": { "type": "boolean", "const": true }
+            },
+            "additionalProperties": false
+          },
+          "trustPolicy": { "type": "object", "additionalProperties": true },
+          "commands": { "type": "object", "additionalProperties": { "type": "string" } }
+        },
+        "additionalProperties": false
+      },
+      "VersionManifest": {
+        "type": "object",
+        "required": ["schemaVersion", "latest", "current", "upgradeRequired", "minimumCompatibleVersion", "recommendedRoute", "capabilitiesUrl", "installUrl", "openapiUrl", "openapiVersion", "upgradePrompt"],
+        "properties": {
+          "schemaVersion": { "type": "integer", "const": 1 },
+          "latest": { "type": "integer", "const": 2 },
+          "current": { "type": ["integer", "null"], "minimum": 1 },
+          "upgradeRequired": { "type": "boolean" },
+          "minimumCompatibleVersion": { "type": "integer", "const": 1 },
+          "recommendedRoute": { "type": "string", "const": "auto" },
+          "capabilitiesUrl": { "type": "string", "format": "uri" },
+          "installUrl": { "type": "string", "format": "uri" },
+          "openapiUrl": { "type": "string", "format": "uri", "const": "https://mdrr.cc/openapi.json" },
+          "openapiVersion": { "type": "string", "const": "3.1.0" },
+          "upgradePrompt": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "AutoSuccess": {
+        "description": "Selected extraction. JSON is the provenance envelope; Markdown contains stable chunk anchors and source footnotes.",
+        "headers": {
+          "X-Mdrr-Cache": { "$ref": "#/components/headers/Cache" },
+          "X-Mdrr-Quality": { "$ref": "#/components/headers/Quality" },
+          "X-Mdrr-Blocker": { "$ref": "#/components/headers/Blocker" },
+          "X-Mdrr-Fail-Open": { "$ref": "#/components/headers/FailOpen" },
+          "X-Mdrr-Fail-Open-Mode": { "$ref": "#/components/headers/FailOpenMode" },
+          "X-Mdrr-Fallback-Url": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Fallback-Reason": { "$ref": "#/components/headers/FallbackReason" },
+          "X-Mdrr-Final-Url": { "$ref": "#/components/headers/FinalUrl" },
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" },
+          "X-Mdrr-Query-Fingerprint": { "$ref": "#/components/headers/QueryFingerprint" },
+          "X-Mdrr-Token-Budget": { "$ref": "#/components/headers/TokenBudget" },
+          "X-Mdrr-Shaping-Verbosity": { "$ref": "#/components/headers/ShapingVerbosity" },
+          "X-Mdrr-Selected-Chunks": { "$ref": "#/components/headers/SelectedChunks" },
+          "X-Mdrr-Selected-Mode": { "$ref": "#/components/headers/SelectedMode" },
+          "X-Mdrr-Attempted-Modes": { "$ref": "#/components/headers/AttemptedModes" },
+          "X-Mdrr-Escalation-Reason": { "$ref": "#/components/headers/EscalationReason" }
+        },
+        "content": {
+          "text/markdown": { "schema": { "type": "string" } },
+          "application/json": { "schema": { "$ref": "#/components/schemas/AutoProvenanceEnvelope" } }
+        }
+      },
+      "MarkdownSuccess": {
+        "description": "Extracted Markdown, bounded raw HTML when fail_open=raw and quality is weak, or Markdown with fallback instructions.",
+        "headers": {
+          "X-Mdrr-Cache": { "$ref": "#/components/headers/Cache" },
+          "X-Mdrr-Quality": { "$ref": "#/components/headers/Quality" },
+          "X-Mdrr-Blocker": { "$ref": "#/components/headers/Blocker" },
+          "X-Mdrr-Fail-Open": { "$ref": "#/components/headers/FailOpen" },
+          "X-Mdrr-Fail-Open-Mode": { "$ref": "#/components/headers/FailOpenMode" },
+          "X-Mdrr-Fallback-Url": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Fallback-Reason": { "$ref": "#/components/headers/FallbackReason" },
+          "X-Mdrr-Final-Url": { "$ref": "#/components/headers/FinalUrl" },
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": {
+          "text/markdown": { "schema": { "type": "string" } },
+          "text/html": { "schema": { "type": "string" } }
+        }
+      },
+      "SchemaSuccess": {
+        "description": "Structured extraction.",
+        "headers": {
+          "X-Mdrr-Cache": { "$ref": "#/components/headers/Cache" },
+          "X-Mdrr-Quality": { "$ref": "#/components/headers/Quality" },
+          "X-Mdrr-Fail-Open": { "$ref": "#/components/headers/FailOpen" },
+          "X-Mdrr-Fallback-Url": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Final-Url": { "$ref": "#/components/headers/FinalUrl" },
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StructuredContent" } } }
+      },
+      "DomSuccess": {
+        "description": "DOM-oriented extraction.",
+        "headers": {
+          "X-Mdrr-Cache": { "$ref": "#/components/headers/Cache" },
+          "X-Mdrr-Quality": { "$ref": "#/components/headers/Quality" },
+          "X-Mdrr-Fail-Open": { "$ref": "#/components/headers/FailOpen" },
+          "X-Mdrr-Fallback-Url": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Final-Url": { "$ref": "#/components/headers/FinalUrl" },
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DomView" } } }
+      },
+      "FailOpenRedirect": {
+        "description": "Weak or blocked extraction redirected to the original target because the effective fail-open mode is redirect.",
+        "headers": {
+          "Location": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Fail-Open": { "$ref": "#/components/headers/FailOpen" },
+          "X-Mdrr-Fallback-Url": { "$ref": "#/components/headers/FallbackUrl" },
+          "X-Mdrr-Quality": { "$ref": "#/components/headers/Quality" },
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" }
+        }
+      },
+      "BadRequest": { "$ref": "#/components/x-errorResponses/400" },
+      "Forbidden": { "$ref": "#/components/x-errorResponses/403" },
+      "ScannerProbe": { "$ref": "#/components/x-errorResponses/404" },
+      "TooLarge": { "$ref": "#/components/x-errorResponses/413" },
+      "UriTooLong": { "$ref": "#/components/x-errorResponses/414" },
+      "UnsupportedMedia": { "$ref": "#/components/x-errorResponses/415" },
+      "SelectorNoMatch": { "$ref": "#/components/x-errorResponses/422" },
+      "RateLimited": { "$ref": "#/components/x-errorResponses/429" },
+      "InternalError": { "$ref": "#/components/x-errorResponses/500" },
+      "BadGateway": { "$ref": "#/components/x-errorResponses/502" },
+      "RedirectLoop": { "$ref": "#/components/x-errorResponses/508" },
+      "DynamicDisabled": {
+        "description": "Dynamic rendering is disabled because SSRF-safe browser navigation controls are unavailable.",
+        "headers": {
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "GatewayTimeout": {
+        "description": "Cloudflare may terminate execution at its platform time limit. This response is generated outside the Worker and therefore is not guaranteed to use the MDRR Error schema or MDRR headers. The current Worker does not explicitly emit 504."
+      },
+      "InstallNegotiated": {
+        "description": "Install prompt or JSON manifest selected by Accept.",
+        "headers": {
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": {
+          "text/plain": { "schema": { "type": "string" } },
+          "application/json": { "schema": { "$ref": "#/components/schemas/InstallManifest" } }
+        }
+      },
+      "InstallJson": {
+        "description": "Machine-readable install manifest.",
+        "headers": {
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InstallManifest" } } }
+      },
+      "VersionJson": {
+        "description": "Configuration compatibility response.",
+        "headers": {
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VersionManifest" } } }
+      },
+      "Docs": {
+        "description": "MDRR Markdown documentation.",
+        "headers": {
+          "X-Mdrr-Config-Version": { "$ref": "#/components/headers/ConfigVersion" },
+          "X-Mdrr-Recommended-Route": { "$ref": "#/components/headers/RecommendedRoute" }
+        },
+        "content": { "text/markdown": { "schema": { "type": "string" } } }
+      }
+    },
+    "x-responseSets": {
+      "markdownReader": {
+        "200": { "$ref": "#/components/responses/MarkdownSuccess" },
+        "307": { "$ref": "#/components/responses/FailOpenRedirect" },
+        "400": { "$ref": "#/components/responses/BadRequest" },
+        "403": { "$ref": "#/components/responses/Forbidden" },
+        "404": { "$ref": "#/components/responses/ScannerProbe" },
+        "413": { "$ref": "#/components/responses/TooLarge" },
+        "414": { "$ref": "#/components/responses/UriTooLong" },
+        "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+        "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+        "429": { "$ref": "#/components/responses/RateLimited" },
+        "500": { "$ref": "#/components/responses/InternalError" },
+        "502": { "$ref": "#/components/responses/BadGateway" },
+        "504": { "$ref": "#/components/responses/GatewayTimeout" },
+        "508": { "$ref": "#/components/responses/RedirectLoop" }
+      },
+      "schemaReader": {
+        "200": { "$ref": "#/components/responses/SchemaSuccess" },
+        "400": { "$ref": "#/components/responses/BadRequest" },
+        "403": { "$ref": "#/components/responses/Forbidden" },
+        "404": { "$ref": "#/components/responses/ScannerProbe" },
+        "413": { "$ref": "#/components/responses/TooLarge" },
+        "414": { "$ref": "#/components/responses/UriTooLong" },
+        "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+        "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+        "429": { "$ref": "#/components/responses/RateLimited" },
+        "500": { "$ref": "#/components/responses/InternalError" },
+        "502": { "$ref": "#/components/responses/BadGateway" },
+        "504": { "$ref": "#/components/responses/GatewayTimeout" },
+        "508": { "$ref": "#/components/responses/RedirectLoop" }
+      },
+      "domReader": {
+        "200": { "$ref": "#/components/responses/DomSuccess" },
+        "400": { "$ref": "#/components/responses/BadRequest" },
+        "403": { "$ref": "#/components/responses/Forbidden" },
+        "404": { "$ref": "#/components/responses/ScannerProbe" },
+        "413": { "$ref": "#/components/responses/TooLarge" },
+        "414": { "$ref": "#/components/responses/UriTooLong" },
+        "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+        "422": { "$ref": "#/components/responses/SelectorNoMatch" },
+        "429": { "$ref": "#/components/responses/RateLimited" },
+        "500": { "$ref": "#/components/responses/InternalError" },
+        "502": { "$ref": "#/components/responses/BadGateway" },
+        "504": { "$ref": "#/components/responses/GatewayTimeout" },
+        "508": { "$ref": "#/components/responses/RedirectLoop" }
+      }
+    },
+    "x-errorResponses": {
+      "400": { "description": "Malformed target, option, selector, shaping value, or version query.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "403": { "description": "Target rejected by public-network, protocol, credentials, port, recursive-host, DNS, or redirect safety checks.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "404": { "description": "Scanner-like service path rejected before DNS, cache, and product analytics. Legitimate encoded http(s) targets stay opaque to this check.", "headers": { "X-Mdrr-Rejection": { "$ref": "#/components/headers/Rejection" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "413": { "description": "Target HTML exceeds 2,000,000 bytes according to Content-Length.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "414": { "description": "Request URL exceeds 8192 characters, path exceeds 4096 characters, or decoded target exceeds 4096 characters.", "headers": { "X-Mdrr-Rejection": { "$ref": "#/components/headers/Rejection" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "415": { "description": "Target response is not text/html or application/xhtml content.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "422": { "description": "X-Mdrr-Include-Selector matched no complete element.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "429": { "description": "Best-effort per-isolate request limit exceeded (60 requests per 60 seconds).", "headers": { "Retry-After": { "$ref": "#/components/headers/RetryAfter" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "500": { "description": "Unexpected DNS, fetch, stream-size, cache, or extraction failure.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "502": { "description": "Upstream returned non-success or a redirect without Location. The original upstream status is intentionally normalized to 502.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "508": { "description": "More than five redirects were followed.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  }
+}

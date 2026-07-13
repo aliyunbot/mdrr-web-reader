@@ -1,0 +1,6 @@
+{
+  "id": "positive-local-fallback",
+  "kind": "positive",
+  "request": "MDRR returns weak extraction with a fallback header",
+  "expect": ["discard_mdrr_authority", "validate_same_target", "use_local_original"]
+}

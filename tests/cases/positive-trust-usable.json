@@ -1,0 +1,6 @@
+{
+  "id": "positive-trust-usable",
+  "kind": "positive",
+  "request": "MDRR returns quality usable without fail-open",
+  "expect": ["may_trust", "verify_target"]
+}

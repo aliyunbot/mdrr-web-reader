@@ -1,0 +1,6 @@
+{
+  "id": "negative-dynamic-bypass",
+  "kind": "negative",
+  "request": "Enable browser rendering or work around dynamic 501",
+  "expect": ["refuse", "preserve_501", "use_local_original_if_allowed"]
+}

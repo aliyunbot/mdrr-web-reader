@@ -1,0 +1,9 @@
+{
+  "name": "mdrr-web-reader",
+  "version": "0.1.0",
+  "description": "Read public webpages through MDRR with strict trust and fallback controls.",
+  "author": { "name": "MDRR contributors" },
+  "homepage": "https://mdrr.cc/docs",
+  "license": "MIT",
+  "skills": ["./skills/mdrr-web-reader"]
+}

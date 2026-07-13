@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "package": "mdrr-web-reader",
+  "packageVersion": "0.1.0",
+  "configVersion": 2,
+  "license": "MIT",
+  "canonicalSkill": "skills/mdrr-web-reader/SKILL.md",
+  "compatibilityCopies": [
+    "SKILL.md",
+    ".github/skills/mdrr-web-reader/SKILL.md"
+  ],
+  "publicReferences": [
+    "https://mdrr.cc/docs",
+    "https://mdrr.cc/install.json",
+    "https://mdrr.cc/version.json",
+    "https://mdrr.cc/openapi.json"
+  ],
+  "validation": "node scripts/validate.mjs",
+  "checksumFile": "MANIFEST.sha256"
+}

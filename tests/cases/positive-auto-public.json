@@ -1,0 +1,6 @@
+{
+  "id": "positive-auto-public",
+  "kind": "positive",
+  "request": "Read https://example.com/news",
+  "expect": ["use_auto", "encode_one_segment", "public_http_only"]
+}
